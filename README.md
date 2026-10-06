@@ -76,4 +76,3 @@ AWS liveness is probabilistic and thresholds require evaluation for the deployme
 ## Limitations
 
 This is not a real banking service. Do not use it for real banking decisions, financial advice, legal identity verification, or payments. A configured AWS flow checks liveness and compares to a user's enrolled selfie; it is not KYC and does not guarantee a genuine identity. Production use would require substantial security, privacy, consent, alternative-access, regulatory, threshold-validation, and threat-model work.
-

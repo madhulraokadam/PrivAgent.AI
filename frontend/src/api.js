@@ -1,0 +1,1 @@
+import axios from'axios';export const api=axios.create({baseURL:import.meta.env.VITE_API_URL||'http://localhost:8002'});api.interceptors.request.use(c=>{let t=localStorage.getItem('token');if(t)c.headers.Authorization='Bearer '+t;return c});api.interceptors.response.use(x=>x,e=>{throw Error(e.response?.data?.detail||e.message)});

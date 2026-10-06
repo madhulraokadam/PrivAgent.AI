@@ -1,0 +1,1 @@
+trial_id,bank_id,query,expected_document,retrieved_document,retrieval_correct,answer_correct,policy_leakage,unauthorized_attempt,blocked,risk_expected,risk_actual,biometric_attempt,biometric_success,liveness_expected,liveness_actual,latency_ms,notes

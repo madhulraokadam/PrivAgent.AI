@@ -1,0 +1,16 @@
+backend/.venv/
+backend/.env
+frontend/.env.local
+frontend/.env.*.local
+backend/*.db
+backend/chroma_db/
+frontend/node_modules/
+frontend/dist/
+__pycache__/
+.pytest_cache/
+
+# Local test and editing scratch
+.pytest-run-temp/
+frontend/.update-*.cjs
+*.py[cod]
+

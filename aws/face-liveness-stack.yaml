@@ -1,0 +1,66 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: Cognito guest access for PrivAgentAI Rekognition Face Liveness and a backend least-privilege policy.
+
+Resources:
+  LivenessIdentityPool:
+    Type: AWS::Cognito::IdentityPool
+    Properties:
+      IdentityPoolName: PrivAgentAIFaceLivenessDemo
+      AllowUnauthenticatedIdentities: true
+      AllowClassicFlow: false
+
+  LivenessGuestRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: PrivAgentAI-Rekognition-Liveness-Guest
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: cognito-identity.amazonaws.com
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                cognito-identity.amazonaws.com:aud: !Ref LivenessIdentityPool
+              ForAnyValue:StringLike:
+                cognito-identity.amazonaws.com:amr: unauthenticated
+      Policies:
+        - PolicyName: StartFaceLivenessOnly
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: rekognition:StartFaceLivenessSession
+                Resource: '*'
+
+  IdentityPoolRoleAttachment:
+    Type: AWS::Cognito::IdentityPoolRoleAttachment
+    Properties:
+      IdentityPoolId: !Ref LivenessIdentityPool
+      Roles:
+        unauthenticated: !GetAtt LivenessGuestRole.Arn
+
+  BackendRekognitionPolicy:
+    Type: AWS::IAM::ManagedPolicy
+    Properties:
+      ManagedPolicyName: PrivAgentAI-Rekognition-Backend
+      Description: Attach to the IAM user or role running the PrivAgentAI backend.
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Action:
+              - rekognition:CreateFaceLivenessSession
+              - rekognition:GetFaceLivenessSessionResults
+              - rekognition:DetectFaces
+              - rekognition:CompareFaces
+            Resource: '*'
+
+Outputs:
+  IdentityPoolId:
+    Description: Set this as VITE_AWS_IDENTITY_POOL_ID in frontend/.env.local.
+    Value: !Ref LivenessIdentityPool
+  BackendPolicyArn:
+    Description: Attach this managed policy to the AWS identity used by the backend.
+    Value: !Ref BackendRekognitionPolicy
